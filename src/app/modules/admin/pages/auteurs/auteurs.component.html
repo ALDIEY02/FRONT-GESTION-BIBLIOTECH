@@ -1,0 +1,25 @@
+<div class="container">
+  <div class="card" style="padding:1.25rem">
+    <h3 style="margin:0 0 12px">Auteurs</h3>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="row" style="display:flex;gap:8px;align-items:center">
+      <input class="input" placeholder="Nom de l'auteur" formControlName="nom" />
+      <input class="input" placeholder="Bio (optionnel)" formControlName="bio" />
+      <button class="btn" type="submit" [disabled]="form.invalid">Ajouter</button>
+    </form>
+
+    <table class="table" style="width:100%;margin-top:12px;border-collapse:collapse">
+      <thead>
+        <tr><th style="text-align:left;padding:8px">Nom</th><th style="width:120px"></th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of auteurs">
+          <td style="padding:8px">{{ r.libelle ?? r.titre ?? r.nom ?? r.id }}</td>
+          <td style="padding:8px;text-align:right">
+            <button class="btn btn-outline" (click)="remove(r.id)">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

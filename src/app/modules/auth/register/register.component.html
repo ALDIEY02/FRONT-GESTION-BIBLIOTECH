@@ -1,0 +1,41 @@
+<div class="container" style="display:flex;align-items:center;justify-content:center;min-height:100vh;">
+  <div class="card" style="width:600px;">
+    <h2 style="margin:0 0 8px;color:var(--brand)">Créer un compte lecteur</h2>
+    <p style="margin-top:0;color:#64748b">Accédez au catalogue et empruntez des livres</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="grid cols-2">
+      <mat-form-field>
+        <mat-label>Nom</mat-label>
+        <input matInput formControlName="nom">
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Prénom</mat-label>
+        <input matInput formControlName="prenom">
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Téléphone</mat-label>
+        <input matInput formControlName="numero">
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email">
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Mot de passe</mat-label>
+        <input matInput [type]="hide?'password':'text'" formControlName="password">
+        <button type="button" mat-icon-button matSuffix (click)="hide=!hide"><mat-icon>{{hide?'visibility_off':'visibility'}}</mat-icon></button>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Confirmation</mat-label>
+        <input matInput [type]="hide?'password':'text'" formControlName="password_confirmation">
+      </mat-form-field>
+
+      <div class="grid" style="grid-column:1/-1">
+        <button mat-flat-button color="primary" [disabled]="form.invalid">S'inscrire</button>
+        <div>Déjà un compte ? <a class="link" routerLink="/auth/login">Se connecter</a></div>
+      </div>
+    </form>
+  </div>
+</div>

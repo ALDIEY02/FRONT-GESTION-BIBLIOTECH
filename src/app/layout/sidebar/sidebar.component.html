@@ -1,0 +1,8 @@
+<aside class="sidebar">
+  <nav>
+    <a *ngFor="let l of links" [routerLink]="l.path" routerLinkActive="active">
+      <span class="material-icons">{{ l.icon }}</span>
+      <span>{{ l.label }}</span>
+    </a>
+  </nav>
+</aside>

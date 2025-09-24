@@ -1,0 +1,60 @@
+<div class="flex">
+
+  <main class="flex-1 p-4">
+    <div class="card p-4 mb-4">
+      <div class="flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+        <h3 class="text-xl font-semibold text-slate-800">Utilisateurs</h3>
+        <div class="flex items-center gap-2">
+          <mat-form-field appearance="outline" class="w-72">
+            <mat-label>Recherche (nom/prénom)</mat-label>
+            <input matInput [(ngModel)]="search" (keydown)="searchEnter($event)">
+          </mat-form-field>
+          <button mat-stroked-button color="primary" (click)="load(0)">
+            <span class="material-icons-outlined">search</span>&nbsp;Rechercher
+          </button>
+          <button mat-flat-button color="primary" (click)="openAdd()">
+            <span class="material-icons-outlined">person_add</span>&nbsp;Nouveau
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-0 overflow-hidden">
+      <table class="w-full">
+        <thead class="bg-slate-50">
+          <tr class="text-left">
+            <th class="px-4 py-3">Nom</th>
+            <th class="px-4 py-3">Prénom</th>
+            <th class="px-4 py-3">Email</th>
+            <th class="px-4 py-3">Téléphone</th>
+            <th class="px-4 py-3">Rôle</th>
+            <th class="px-4 py-3 w-40">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let u of items" class="border-t">
+            <td class="px-4 py-3">{{u.nom}}</td>
+            <td class="px-4 py-3">{{u.prenom}}</td>
+            <td class="px-4 py-3">{{u.email}}</td>
+            <td class="px-4 py-3">{{u.numero}}</td>
+            <td class="px-4 py-3"><span class="px-2 py-1 text-xs rounded bg-indigo-100 text-indigo-700">{{u.profil?.role}}</span></td>
+            <td class="px-4 py-3">
+              <button mat-stroked-button color="primary" class="mr-2" disabled>Modifier</button>
+              <button mat-stroked-button color="warn" (click)="delete(u)">Supprimer</button>
+            </td>
+          </tr>
+          <tr *ngIf="!loading && items.length===0">
+            <td class="px-4 py-6 text-center text-slate-500" colspan="6">Aucun résultat</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="p-4" *ngIf="loading">
+        <mat-progress-spinner mode="indeterminate" diameter="28"></mat-progress-spinner>
+      </div>
+      <div class="p-4 flex justify-end gap-2">
+        <button mat-stroked-button (click)="load(page-1)" [disabled]="page<=0">Précédent</button>
+        <button mat-stroked-button (click)="load(page+1)" [disabled]="(page+1)*limit>=total">Suivant</button>
+      </div>
+    </div>
+  </main>
+</div>

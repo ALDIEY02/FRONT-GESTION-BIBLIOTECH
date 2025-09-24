@@ -1,0 +1,16 @@
+<div class="container">
+  <div class="card" style="padding:1.25rem">
+    <div class="actions">
+      <button class="btn btn-primary">Ajouter</button>
+    </div>
+    <table class="table mt-4">
+      <thead><tr><th>Nom</th><th style="width:120px"></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let r of items">
+          <td>{{ r.libelle ?? r.titre ?? r.nom ?? r.id }}</td>
+          <td class="actions"><button class="btn btn-outline">Supprimer</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
