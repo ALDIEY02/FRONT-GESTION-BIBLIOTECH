@@ -1,23 +1,17 @@
-// import { Role } from './role';
-// export interface User {
-//   id: number;
-//   nom: string;
-//   prenom: string;
-//   numero: string;
-//   email: string;
-//   login?: string;
-//   password?: string;
-//   codeuser?: string;
-//   profil?: { id?: number; role: string } | Role;
-// }
-
-export interface Profil { role: 'admin' | 'lecteur'; }
+// src/app/core/models/user.model.ts
 export interface User {
   id: number;
-  nom: string;
-  prenom: string;
+  login: string;
   email: string;
+
+  // champs optionnels que tes pages utilisent
+  nom?: string;
+  prenom?: string;
   numero?: string;
-  profil: Profil;
+
+  // garde la compat avec le reste du code
+  profil?: { role: string };
+
+  // token côté front
   token?: string;
 }

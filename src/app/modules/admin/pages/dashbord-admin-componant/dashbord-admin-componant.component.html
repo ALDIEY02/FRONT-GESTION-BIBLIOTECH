@@ -1,0 +1,122 @@
+<!-- src/app/modules/admin/pages/dashboard/admin-dashboard.component.html -->
+
+<div class="layout">
+
+  <div class="page">
+    <h2 class="title">Dashboard</h2>
+
+    <ng-container *ngIf="!loading(); else skeletons">
+      <div *ngIf="error()" class="alert">{{ error() }}</div>
+
+      <!-- KPIs -->
+      <div class="kpis">
+        <div class="card">
+          <div class="k-title">Livres (total)</div>
+          <div class="k-value">{{ kpis()?.livresTotal ?? 0 }}</div>
+          <div class="k-sub">Disponibles: {{ kpis()?.livresDispo ?? 0 }} ({{ tauxDispo() }}%)</div>
+        </div>
+
+        <div class="card">
+          <div class="k-title">Empruntés</div>
+          <div class="k-value">{{ kpis()?.livresEmpruntes ?? 0 }}</div>
+          <div class="k-sub">Retards: <span class="danger">{{ kpis()?.retards ?? 0 }}</span></div>
+        </div>
+
+        <div class="card">
+          <div class="k-title">Utilisateurs</div>
+          <div class="k-value">{{ kpis()?.utilisateurs ?? 0 }}</div>
+          <div class="k-sub">Actifs 📚</div>
+        </div>
+
+        <div class="card spark">
+          <div class="k-title">30 derniers jours</div>
+          <svg *ngIf="series() as s" width="240" height="48" viewBox="0 0 240 48">
+            <path [attr.d]="sparkPath(s.emprunts, 240, 48)" class="line"></path>
+          </svg>
+          <div class="legend">Emprunts par jour</div>
+        </div>
+      </div>
+
+      <!-- Graphe + Heatmap -->
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-h">
+            <h3>Tendance 30 j</h3>
+          </div>
+          <svg *ngIf="series() as s" class="bigchart" viewBox="0 0 600 180" preserveAspectRatio="none">
+            <path [attr.d]="sparkPath(s.emprunts, 600, 140, 16)" class="line thick"></path>
+            <path [attr.d]="sparkPath(s.retours, 600, 140, 16)" class="line thin"></path>
+            <text x="16" y="165" class="axis">J-30</text>
+            <text x="560" y="165" class="axis">Aujourd’hui</text>
+          </svg>
+          <div *ngIf="!series()" class="muted">Aucune donnée.</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">
+            <h3>Activité hebdo</h3>
+          </div>
+          <div *ngIf="heatmap().length; else noHeat" class="heat">
+            <ng-container *ngFor="let row of heatmap(); let i = index">
+              <div class="row">
+                <div class="day">{{ ['Lu','Ma','Me','Je','Ve','Sa','Di'][i] }}</div>
+                <div class="cells">
+                  <div *ngFor="let v of row"
+                       class="cell"
+                      
+                       [title]="v + ' actions'"></div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+          <ng-template #noHeat><div class="muted">Aucune activité.</div></ng-template>
+        </div>
+      </div>
+
+      <!-- Top Livres + Emprunts récents -->
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-h"><h3>Top livres</h3></div>
+          <div class="top-list">
+            <div *ngFor="let b of top()" class="top-item">
+              <div class="thumb" [style.backgroundImage]="'url(' + (b.photoUrl || '') + ')'"></div>
+              <div class="info">
+                <div class="t">{{ b.titre }}</div>
+                <div class="s">{{ b.auteur?.prenom || '' }} {{ b.auteur?.nom || '' }}</div>
+              </div>
+              <div class="badge">{{ b.emprunts }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h3>Emprunts récents</h3></div>
+          <div class="table">
+            <div class="tr th">
+              <div>Livre</div><div>Lecteur</div><div>Début</div><div>Retour prévu</div><div>Statut</div>
+            </div>
+            <div class="tr" *ngFor="let e of recent()">
+              <div class="td">{{ e.livre?.titre }}</div>
+              <div class="td">{{ fullName(e.utilisateur) }}</div>
+              <div class="td">{{ e.dateDebut | date:'yyyy-MM-dd' }}</div>
+              <div class="td">{{ e.dateRetourPrevu | date:'yyyy-MM-dd' }}</div>
+              <div class="td">
+                <span class="pill"
+                  [class.pill-ok]="e.statut==='ACTIF'"
+                  [class.pill-warn]="e.statut==='RETARD'"
+                  [class.pill-neutral]="e.statut==='CLOTURE'">
+                  {{ e.statut }}
+                </span>
+              </div>
+            </div>
+            <div *ngIf="!recent().length" class="muted p16">Rien à afficher.</div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-template #skeletons>
+      <div class="skeleton-block">Chargement du tableau de bord…</div>
+    </ng-template>
+  </div>
+</div>

@@ -1,22 +1,126 @@
-<div class="container" style="display:flex;align-items:center;justify-content:center;min-height:100vh;">
-  <div class="card" style="width:480px;">
-    <h2 style="margin:0 0 8px;color:var(--brand)">Connexion</h2>
-    <p style="margin-top:0;color:#64748b">Accédez à votre espace</p>
+<div class="auth-wrapper">
+  <!-- Brand / visuel -->
+  <aside class="brand-pane">
+    <div class="brand-content">
+      <div class="brand-badge">BYOS • Bibliotech</div>
+      <h1>Bienvenue 👋</h1>
+      <p>Connectez-vous pour continuer vos lectures et emprunts.</p>
 
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="grid">
-      <mat-form-field class="w-full">
-        <mat-label>Email</mat-label>
-        <input matInput type="email" formControlName="email">
-      </mat-form-field>
+      <!-- Points clés / réassurance -->
+      <ul class="benefits">
+        <li>Suivi d’emprunts en temps réel</li>
+        <li>Recommandations personnalisées</li>
+        <li>Sécurité renforcée (passkeys prêt)</li>
+      </ul>
+    </div>
+    <!-- décor animé discret -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </aside>
 
-      <mat-form-field class="w-full">
-        <mat-label>Mot de passe</mat-label>
-        <input matInput [type]="hide?'password':'text'" formControlName="password">
-        <button type="button" mat-icon-button matSuffix (click)="hide=!hide"><mat-icon>{{hide?'visibility_off':'visibility'}}</mat-icon></button>
-      </mat-form-field>
+  <!-- Carte formulaire -->
+  <main class="form-pane">
+    <mat-card class="login-card" appearance="outlined">
+      <header class="card-header">
+        <h2>Connexion</h2>
+        <p class="subtitle">Accédez à votre espace</p>
+      </header>
 
-      <button mat-flat-button color="primary" [disabled]="form.invalid">Se connecter</button>
-      <div>Pas de compte ? <a class="link" routerLink="/auth/register">Créer un compte lecteur</a></div>
-    </form>
-  </div>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid" autocomplete="on">
+        <!-- Email -->
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Email</mat-label>
+          <input
+            matInput
+            type="email"
+            formControlName="email"
+            inputmode="email"
+            autocomplete="username"
+            required
+            aria-describedby="emailHelp"
+          />
+          <mat-icon matSuffix>mail</mat-icon>
+          <mat-hint id="emailHelp">Utilisez votre email professionnel</mat-hint>
+          <mat-error *ngIf="fc.email.touched && fc.email.hasError('required')">
+            L’email est requis.
+          </mat-error>
+          <mat-error *ngIf="fc.email.touched && fc.email.hasError('email')">
+            Format d’email invalide.
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Mot de passe -->
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Mot de passe</mat-label>
+          <input
+            matInput
+            [type]="hide ? 'password' : 'text'"
+            formControlName="password"
+            autocomplete="current-password"
+            required
+            minlength="6"
+          />
+          <button
+            type="button"
+            mat-icon-button
+            matSuffix
+            (click)="hide = !hide"
+            [attr.aria-label]="hide ? 'Afficher le mot de passe' : 'Masquer le mot de passe'"
+          >
+            <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="fc.password.touched && fc.password.hasError('required')">
+            Le mot de passe est requis.
+          </mat-error>
+          <mat-error *ngIf="fc.password.touched && fc.password.hasError('minlength')">
+            Minimum 6 caractères.
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Options -->
+        <div class="options-row">
+          <mat-checkbox formControlName="remember">Se souvenir de moi</mat-checkbox>
+          <a class="link" routerLink="/auth/forgot">Mot de passe oublié ?</a>
+        </div>
+
+        <!-- CTA principal -->
+        <button
+          mat-flat-button
+          color="primary"
+          class="btn-primary"
+          type="submit"
+          [disabled]="form.invalid || loading"
+        >
+          <mat-progress-spinner *ngIf="loading" mode="indeterminate" diameter="16"></mat-progress-spinner>
+          <span *ngIf="!loading">Se connecter</span>
+        </button>
+
+        <!-- Ligne de séparation -->
+        <div class="divider"><span>ou</span></div>
+
+        <!-- Placeholder Passkey / SSO (optionnel, plug and play plus tard) -->
+        <button
+          type="button"
+          mat-stroked-button
+          class="btn-neutral"
+          (click)="onPasskey()"
+          aria-label="Se connecter avec une passkey"
+        >
+          <mat-icon>key</mat-icon>
+          Se connecter avec une passkey
+        </button>
+
+        <!-- Lien inscription -->
+        <p class="small">
+          Pas de compte ?
+          <a class="link" routerLink="/auth/register">Créer un compte lecteur</a>
+        </p>
+      </form>
+    </mat-card>
+
+    <!-- Footer court -->
+    <footer class="legal">
+      <small>Protégé & accessible : champs conformes M3, contraste élevé, messages d’erreur clairs. </small>
+    </footer>
+  </main>
 </div>

@@ -1,0 +1,87 @@
+<!-- src/app/modules/lecteur/pages/mes-amprunts-component/mes-amprunts-component.component.html -->
+<div class="space-y-5">
+  <div>
+    <h1 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-slate-100">Mes emprunts</h1>
+    <p class="text-slate-500 dark:text-slate-400 text-sm">Suivez vos retours et retards en un clin d’œil.</p>
+  </div>
+
+  <ng-container *ngIf="!loading(); else skel">
+    <div *ngIf="errorMsg()" class="p-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">
+      {{ errorMsg() }}
+    </div>
+
+    <div *ngIf="!errorMsg() && (!emprunts || emprunts.length === 0)"
+         class="rounded-xl border border-slate-200 dark:border-slate-800 p-6 text-center text-slate-500">
+      Aucun emprunt en cours.
+    </div>
+
+    <!-- Grille compacte : 5 à 7 colonnes selon largeur -->
+    <div class="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
+      <article *ngFor="let e of pageSlice()"
+               class="group rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow transition">
+
+        <div class="relative aspect-[3/4] bg-slate-100 dark:bg-slate-800">
+          <img *ngIf="coverUrl(e) as src" [src]="src" class="w-full h-full object-cover" [alt]="titre(e)">
+          <div *ngIf="!coverUrl(e)" class="absolute inset-0 flex items-center justify-center text-slate-400 text-xs">Aucune image</div>
+
+          <span class="absolute top-2 left-2 text-[10px] px-2 py-0.5 rounded-full"
+                [ngClass]="badgeClasses(e)">{{ badgeText(e) }}</span>
+        </div>
+
+        <div class="p-2">
+          <div class="text-[13px] font-semibold line-clamp-2 min-h-[2.1rem]">{{ titre(e) }}</div>
+          <div class="text-[11px] text-slate-500 line-clamp-1">{{ auteurNomComplet(e) }}</div>
+
+          <div class="mt-2 grid grid-cols-2 gap-2 text-[11px]">
+            <div>
+              <div class="text-slate-400">Début</div>
+              <div class="font-medium">{{ startDate(e) || '—' }}</div>
+            </div>
+            <div>
+              <div class="text-slate-400">Retour prévu</div>
+              <div class="font-medium">{{ dueDate(e) || '—' }}</div>
+            </div>
+          </div>
+
+          <div class="mt-1 text-[11px]">
+            <div class="text-slate-400">Retour effectif</div>
+            <div class="font-medium">
+              {{ returnedDate(e) || '—' }}
+            </div>
+          </div>
+
+          <div class="mt-2 flex items-center justify-between text-[11px]">
+            <span class="px-2 py-0.5 rounded-full"
+                  [class.bg-emerald-100]="statut(e)==='ACTIF'"
+                  [class.text-emerald-700]="statut(e)==='ACTIF'"
+                  [class.bg-slate-100]="statut(e)!=='ACTIF'"
+                  [class.text-slate-700]="statut(e)!=='ACTIF'">
+              {{ statut(e) }}
+            </span>
+            <span class="text-slate-500">Renouv.: {{ renouvellements(e) }}</span>
+          </div>
+
+          <div class="mt-2">
+            <button class="w-full text-[12px] px-3 py-1.5 rounded-lg text-white"
+                    [class.bg-indigo-600]="canClose(e)"
+                    [class.bg-slate-400]="!canClose(e)"
+                    [disabled]="!canClose(e)"
+                    (click)="close(e)">
+              Rendre
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </ng-container>
+
+  <ng-template #skel>
+    <div class="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
+      <div *ngFor="let i of [1,2,3,4,5,6,7,8,9,10,11,12]"
+           class="rounded-xl border border-slate-200 dark:border-slate-800 p-2">
+        <div class="aspect-[3/4] rounded-lg bg-slate-200 dark:bg-slate-700 animate-pulse"></div>
+        <div class="h-3 mt-2 rounded bg-slate-200 dark:bg-slate-700 animate-pulse"></div>
+      </div>
+    </div>
+  </ng-template>
+</div>

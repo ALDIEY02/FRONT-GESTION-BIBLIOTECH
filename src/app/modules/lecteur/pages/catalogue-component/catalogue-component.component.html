@@ -1,0 +1,211 @@
+<div class="space-y-5">
+
+  <!-- Titre + intro compacte -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-slate-100">Catalogue</h1>
+      <p class="text-slate-500 dark:text-slate-400 text-sm">
+        {{ greeting() }} 👋 Parcourez et empruntez en un clic.
+      </p>
+    </div>
+  </div>
+
+  <!-- Filtres (compacts) -->
+  <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3">
+    <div class="grid grid-cols-2 lg:grid-cols-12 gap-2">
+      <div class="lg:col-span-5 col-span-2">
+        <input type="search" placeholder="Rechercher (titre, ISBN, genre)"
+               class="w-full rounded-lg border px-3 py-2 text-sm"
+               [formControl]="filters.controls.q">
+      </div>
+
+      <div class="lg:col-span-3 col-span-1">
+        <select class="w-full rounded-lg border px-3 py-2 text-sm" [formControl]="filters.controls.typeId">
+          <option [ngValue]="null">— Tous les types —</option>
+          <option *ngFor="let t of types" [ngValue]="t.id">{{ t.libelle }}</option>
+        </select>
+      </div>
+
+      <!-- <div class="lg:col-span-2 col-span-1">
+        <select class="w-full rounded-lg border px-3 py-2 text-sm" [formControl]="filters.controls.dispo">
+          <option [ngValue]="null">— Tous —</option>
+          <option [ngValue]="true">Disponibles</option>
+          <option [ngValue]="false">Indisponibles</option>
+        </select>
+      </div> -->
+
+      <div class="lg:col-span-2 col-span-2 flex gap-2">
+        <select class="flex-1 rounded-lg border px-3 py-2 text-sm" [formControl]="filters.controls.sortBy">
+          <option value="id">Plus récents</option>
+          <option value="titre">Titre</option>
+          <option value="datepublication">Date publication</option>
+          <option value="stock">Stock</option>
+        </select>
+        <button class="rounded-lg border px-3 py-2 text-sm"
+                (click)="setOrder(filters.value.order==='desc'?'asc':'desc')">
+          {{ filters.value.order === 'desc' ? '↓' : '↑' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grille compacte (cartes XS) -->
+  <ng-container *ngIf="!loading(); else skeletons">
+    <div *ngIf="errorMsg()" class="p-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">
+      {{ errorMsg() }}
+    </div>
+
+    <div *ngIf="!errorMsg() && livres.length === 0"
+         class="rounded-xl border border-slate-200 dark:border-slate-800 p-6 text-center text-slate-500">
+      Aucun livre trouvé.
+    </div>
+
+    <!-- 👉 très dense : jusqu’à 8 colonnes en XL -->
+    <div class="grid gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
+      <article *ngFor="let b of livres; trackBy: trackById"
+               class="group rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:shadow transition cursor-pointer"
+               (click)="openDetails(b)">
+
+        <!-- vignette réduite -->
+        <div class="relative aspect-[3/4] bg-slate-100 dark:bg-slate-800">
+          <img *ngIf="imageUrl(b) as src" [src]="src" loading="lazy"
+               class="w-full h-full object-cover group-hover:scale-[1.02] transition" [alt]="b.titre">
+          <div *ngIf="!imageUrl(b)" class="absolute inset-0 flex items-center justify-center text-slate-400 text-[11px]">
+            Aucune image
+          </div>
+          <span class="absolute top-1.5 right-1.5 text-[10px] px-2 py-0.5 rounded-full"
+                [class.bg-emerald-100]="b.disponible" [class.text-emerald-700]="b.disponible"
+                [class.bg-rose-100]="!b.disponible" [class.text-rose-700]="!b.disponible">
+            {{ b.disponible ? 'Dispo' : 'Indispo' }}
+          </span>
+        </div>
+
+        <!-- contenu compact -->
+        <div class="p-2">
+          <div class="text-[13px] font-semibold line-clamp-2 min-h-[2.1rem]">{{ b.titre }}</div>
+          <div class="mt-0.5 text-[11px] text-slate-500">
+            {{ b.genre || '—' }} • {{ (b.stock ?? 0) }} ex.
+          </div>
+          <div class="mt-1">
+            <button class="w-full text-[12px] px-2.5 py-1.5 rounded-lg transition text-white"
+                    [class.bg-indigo-600]="canBorrow(b)"
+                    [class.bg-slate-400]="!canBorrow(b)"
+                    [disabled]="!canBorrow(b) || borrowing()===b.id"
+                    (click)="openConfirm(b, $event)">
+              <ng-container *ngIf="borrowing()!==b.id; else btnLoad">Emprunter</ng-container>
+              <ng-template #btnLoad>
+                <span class="inline-flex items-center gap-1">
+                  <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                  …
+                </span>
+              </ng-template>
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="total > pageSize" class="flex items-center justify-center gap-2 mt-4">
+      <button class="px-3 py-1.5 rounded-lg border" (click)="goToPage(page-1)" [disabled]="page<=1">Précédent</button>
+      <span class="text-sm text-slate-500">Page {{ page }} / {{ totalPages() }}</span>
+      <button class="px-3 py-1.5 rounded-lg border" (click)="goToPage(page+1)" [disabled]="page>=totalPages()">Suivant</button>
+    </div>
+  </ng-container>
+
+  <!-- Skeletons -->
+  <ng-template #skeletons>
+    <div class="grid gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
+      <div *ngFor="let i of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]"
+           class="rounded-xl border border-slate-200 dark:border-slate-800 p-2">
+        <div class="aspect-[3/4] rounded-lg bg-slate-200 dark:bg-slate-700 animate-pulse"></div>
+        <div class="h-3 mt-2 rounded bg-slate-200 dark:bg-slate-700 animate-pulse"></div>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- MODALE CONFIRMATION D’EMPRUNT -->
+  <div *ngIf="confirmOpen()" class="fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" (click)="closeConfirm()"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+        <div class="p-5">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="text-lg font-semibold">Confirmer l’emprunt</h3>
+            <button class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" (click)="closeConfirm()">✕</button>
+          </div>
+
+          <div class="mt-3 flex gap-3">
+            <div class="w-28 h-36 rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0">
+              <img *ngIf="confirmLivre && imageUrl(confirmLivre) as src" [src]="src" class="w-full h-full object-cover">
+            </div>
+            <div class="text-sm">
+              <div class="font-semibold">{{ confirmLivre?.titre }}</div>
+             <div class="text-slate-500">
+  Auteur :
+  <ng-container *ngIf="confirmLivre?.auteur as a; else auteurInconnu">
+    {{ a?.prenom || '' }} {{ a?.nom || '' }}
+  </ng-container>
+  <ng-template #auteurInconnu>—</ng-template>
+</div>
+
+              <div class="text-slate-500">Début : {{ confirmStart | date:'yyyy-MM-dd' }}</div>
+              <div class="text-slate-500">Retour : <span class="font-medium">{{ confirmReturn | date:'yyyy-MM-dd' }}</span></div>
+              <div class="text-amber-600 mt-1">{{ confirmRenewNote }}</div>
+            </div>
+          </div>
+
+          <div class="mt-5 flex items-center justify-end gap-2">
+            <button class="px-3 py-2 rounded-lg border" (click)="closeConfirm()">Annuler</button>
+            <button class="px-3 py-2 rounded-lg bg-indigo-600 text-white"
+                    [disabled]="borrowing()===confirmLivre?.id"
+                    (click)="confirmBorrow()">
+              <ng-container *ngIf="borrowing()!==confirmLivre?.id">Confirmer</ng-container>
+              <span *ngIf="borrowing()===confirmLivre?.id" class="inline-flex items-center gap-2">
+                <span class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                Traitement…
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE DÉTAIL (facultatif, conservée) -->
+  <div *ngIf="selected as b" class="fixed inset-0 z-40">
+    <div class="absolute inset-0 bg-black/30" (click)="closeDetails()"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div class="w-full max-w-3xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+        <div class="flex flex-col md:flex-row">
+          <div class="md:w-1/2 bg-slate-100 dark:bg-slate-800 aspect-[3/4]">
+            <img *ngIf="imageUrl(b) as src" [src]="src" class="w-full h-full object-cover" [alt]="b.titre">
+          </div>
+          <div class="md:w-1/2 p-5 space-y-2">
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="text-lg font-semibold">{{ b.titre }}</h3>
+              <button class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" (click)="closeDetails()">✕</button>
+            </div>
+            <p class="text-sm text-slate-500">{{ b.genre || '—' }}</p>
+            <p class="text-sm text-slate-500" *ngIf="b.datepublication">Publié le {{ b.datepublication }}</p>
+            <p class="text-xs px-2 py-1 rounded-full inline-block mt-1"
+               [class.bg-emerald-100]="b.disponible" [class.text-emerald-700]="b.disponible"
+               [class.bg-rose-100]="!b.disponible" [class.text-rose-700]="!b.disponible">
+              {{ b.disponible ? 'Disponible' : 'Indisponible' }} • Stock: {{ b.stock ?? 0 }}
+            </p>
+            <div class="pt-3">
+              <button class="w-full text-sm px-4 py-2 rounded-xl text-white"
+                      [class.bg-indigo-600]="canBorrow(b)"
+                      [class.bg-slate-400]="!canBorrow(b)"
+                      [disabled]="!canBorrow(b) || borrowing()===b.id"
+                      (click)="openConfirm(b)">
+                Emprunter
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

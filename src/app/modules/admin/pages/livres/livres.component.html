@@ -1,16 +1,288 @@
-<div class="container">
-  <div class="card" style="padding:1.25rem">
-    <div class="actions">
-      <button class="btn btn-primary">Ajouter</button>
+<div class="space-y-6 max-w-[1400px] mx-auto">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-lg md:text-xl font-semibold text-slate-800 dark:text-slate-100">
+        Livres
+      </h2>
+      <p class="text-slate-500 dark:text-slate-400 text-xs md:text-sm">
+        Gérez les ouvrages et leurs couvertures.
+      </p>
     </div>
-    <table class="table mt-4">
-      <thead><tr><th>Nom</th><th style="width:120px"></th></tr></thead>
-      <tbody>
-        <tr *ngFor="let r of livres">
-          <td>{{ r.libelle ?? r.titre ?? r.nom ?? r.id }}</td>
-          <td class="actions"><button class="btn btn-outline">Supprimer</button></td>
-        </tr>
-      </tbody>
-    </table>
+
+    <button
+      (click)="openModal()"
+      class="inline-flex items-center gap-2 px-3 md:px-4 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 text-sm"
+    >
+      <span class="i tabler-plus"></span>
+      Nouveau
+    </button>
+  </div>
+
+  <!-- Filtres compacts -->
+  <div
+    class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 md:p-4 space-y-3 sticky top-16 z-10"
+  >
+    <div class="grid grid-cols-2 md:grid-cols-6 gap-2 md:gap-3">
+      <div class="col-span-2 md:col-span-2">
+        <div class="relative">
+          <input
+            type="text"
+            placeholder="Rechercher (titre, ISBN, genre)"
+            class="w-full rounded-xl border px-3 py-2 pl-9 text-sm"
+            [formControl]="filters.controls.q"
+          />
+          <span class="absolute left-3 top-2.5 text-slate-400">🔎</span>
+        </div>
+      </div>
+
+      <select
+        class="rounded-xl border px-3 py-2 text-sm"
+        [formControl]="filters.controls.typeId"
+      >
+        <option [ngValue]="null">Types</option>
+        <option *ngFor="let t of types" [ngValue]="t.id">{{ t.libelle }}</option>
+      </select>
+
+      <select
+        class="rounded-xl border px-3 py-2 text-sm"
+        [formControl]="filters.controls.dispo"
+      >
+        <option [ngValue]="null">Statut</option>
+        <option [ngValue]="true">Disponibles</option>
+        <option [ngValue]="false">Indisponibles</option>
+      </select>
+
+      <input
+        type="date"
+        class="rounded-xl border px-3 py-2 text-sm"
+        [formControl]="filters.controls.from"
+      />
+      <input
+        type="date"
+        class="rounded-xl border px-3 py-2 text-sm"
+        [formControl]="filters.controls.to"
+      />
+
+      <div class="col-span-2 md:col-span-1 flex items-center gap-2">
+        <select
+          class="flex-1 rounded-xl border px-3 py-2 text-sm"
+          [formControl]="filters.controls.sortBy"
+        >
+          <option value="id">Plus récents</option>
+          <option value="datepublication">Date</option>
+          <option value="titre">Titre</option>
+          <option value="stock">Stock</option>
+        </select>
+        <button
+          type="button"
+          class="rounded-xl border px-2 py-2 text-sm"
+          (click)="filters.patchValue({ order: filters.value.order === 'desc' ? 'asc' : 'desc' })"
+          [title]="filters.value.order === 'desc' ? 'Tri descendant' : 'Tri ascendant'"
+        >
+          {{ filters.value.order === 'desc' ? '↓' : '↑' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skeletons -->
+  <div
+    *ngIf="loading"
+    class="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6"
+  >
+    <div
+      *ngFor="let s of [1,2,3,4,5,6,7,8,9,10,11,12]"
+      class="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden"
+    >
+      <div class="aspect-[2/3] bg-slate-200/60 dark:bg-slate-700 animate-pulse"></div>
+      <div class="p-3 space-y-2">
+        <div class="h-3 w-2/3 bg-slate-200 dark:bg-slate-700 rounded animate-pulse"></div>
+        <div class="h-3 w-1/2 bg-slate-200 dark:bg-slate-700 rounded animate-pulse"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grille compacte -->
+  <div
+    *ngIf="!loading && livres?.length"
+    class="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6"
+  >
+    <div
+      *ngFor="let b of livres; trackBy: trackById"
+      class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:shadow-md transition"
+    >
+      <div class="relative aspect-[2/3] bg-slate-100 dark:bg-slate-700">
+        <img
+          *ngIf="imageUrl(b) as src"
+          [src]="src"
+          loading="lazy"
+          class="w-full h-full object-cover"
+          [alt]="b.titre || 'Couverture'"
+        />
+        <div
+          *ngIf="!imageUrl(b)"
+          class="absolute inset-0 flex items-center justify-center text-slate-400 text-xs"
+        >
+          Aucune image
+        </div>
+
+        <span
+          class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full"
+          [class.bg-emerald-100]="b.disponible"
+          [class.text-emerald-700]="b.disponible"
+          [class.bg-rose-100]="!b.disponible"
+          [class.text-rose-700]="!b.disponible"
+        >
+          {{ b.disponible ? 'Dispo' : 'Indispo' }}
+        </span>
+      </div>
+
+      <div class="p-3">
+        <div class="text-sm font-semibold line-clamp-2 min-h-[2.5rem]">
+          {{ b.titre }}
+        </div>
+
+        <div class="mt-1 text-[12px] text-slate-500 flex items-center gap-2">
+          <span class="truncate" *ngIf="b.genre">{{ b.genre }}</span>
+          <span class="text-slate-300">•</span>
+          <span>Stock: {{ b.stock ?? 0 }}</span>
+        </div>
+
+        <div class="mt-2 flex items-center justify-between">
+          <span class="text-[11px] text-slate-400" *ngIf="b.datepublication">
+            {{ b.datepublication }}
+          </span>
+          <button
+            class="text-[12px] text-red-600 hover:underline"
+            (click)="remove(b.id)"
+          >
+            Supprimer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div
+    *ngIf="!loading && !livres?.length"
+    class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500"
+  >
+    Aucun livre trouvé. Ajoute un premier livre pour commencer.
+  </div>
+
+  <!-- MODAL create -->
+  <div *ngIf="modalOpen" class="fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" (click)="closeModal()"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+      <div
+        class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl"
+      >
+        <div
+          class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between"
+        >
+          <h3 class="text-lg font-semibold">Ajouter un livre</h3>
+          <button
+            class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+            (click)="closeModal()"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="px-6 py-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2 space-y-4">
+              <div>
+                <label class="block text-sm mb-1">Titre *</label>
+                <input formControlName="titre" type="text" class="w-full rounded-xl border px-3 py-2" />
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-sm mb-1">ISBN</label>
+                  <input formControlName="isbn" type="text" class="w-full rounded-xl border px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block text-sm mb-1">Genre</label>
+                  <input formControlName="genre" type="text" class="w-full rounded-xl border px-3 py-2" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-sm mb-1">Date de publication</label>
+                  <input formControlName="datePublication" type="date" class="w-full rounded-xl border px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block text-sm mb-1">Stock</label>
+                  <input formControlName="stock" type="number" min="0" class="w-full rounded-xl border px-3 py-2" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-sm mb-1">Auteur *</label>
+                  <select formControlName="auteurId" class="w-full rounded-xl border px-3 py-2">
+                    <option [ngValue]="null" disabled>— Choisir —</option>
+                    <option *ngFor="let a of auteurs" [ngValue]="a.id">
+                      {{ a.prenom }} {{ a.nom }}
+                    </option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm mb-1">Type de livre *</label>
+                  <select formControlName="typeId" class="w-full rounded-xl border px-3 py-2">
+                    <option [ngValue]="null" disabled>— Choisir —</option>
+                    <option *ngFor="let t of types" [ngValue]="t.id">{{ t.libelle }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="inline-flex items-center gap-2 text-sm">
+                <input type="checkbox" formControlName="disponible" class="accent-indigo-600" />
+                Disponible
+              </label>
+            </div>
+
+            <!-- Image -->
+            <div class="space-y-3">
+              <div
+                class="aspect-[3/4] bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center"
+              >
+                <img *ngIf="imagePreview" [src]="imagePreview" class="w-full h-full object-cover" />
+                <span *ngIf="!imagePreview" class="text-slate-400 text-sm">Aperçu</span>
+              </div>
+              <label class="block">
+                <span class="block text-sm mb-1">Couverture (jpg/png)</span>
+                <input type="file" accept="image/*" (change)="onFile($event)" />
+              </label>
+            </div>
+          </div>
+
+          <div
+            class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3"
+          >
+            <button type="button" (click)="closeModal()" class="px-4 py-2 rounded-xl border">
+              Annuler
+            </button>
+            <button
+              type="submit"
+              [disabled]="saving || form.invalid"
+              class="px-4 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60"
+            >
+              <span *ngIf="!saving">Enregistrer</span>
+              <span *ngIf="saving" class="inline-flex items-center gap-2">
+                <span
+                  class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                ></span>
+                Traitement…
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 </div>

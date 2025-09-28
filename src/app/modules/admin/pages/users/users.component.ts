@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { UsersService } from '../../../../data/services/users.service';
-import { AddUserDialogComponent } from './add-user.dialog';
 
 @Component({ selector:'app-users', templateUrl:'./users.component.html' })
 export class UsersComponent implements OnInit {
@@ -17,6 +16,5 @@ export class UsersComponent implements OnInit {
       this.loading=false;
     }, _=> this.loading=false);
   }
-  openCreate(){ this.dialog.open(AddUserDialogComponent).afterClosed().subscribe(ok=> ok && this.load()); }
   del(id:number){ if(!confirm('Supprimer cet utilisateur ?')) return; this.api.delete(id).subscribe(()=>this.load()); }
 }

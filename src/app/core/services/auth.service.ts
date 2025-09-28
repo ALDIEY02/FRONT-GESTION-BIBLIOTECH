@@ -87,11 +87,11 @@ export class AuthService {
     const seed: User[] = [
       {
         id: 1, nom: 'Admin', prenom: 'Super', email: 'admin@biblio.com',
-        numero: '770000001', profil: { role: 'admin' }, token: 'mock-admin-token'
+        numero: '770000001', profil: { role: 'admin' }, token: 'mock-admin-token',login:"admin"
       },
       {
         id: 2, nom: 'Lecteur', prenom: 'Demo', email: 'lecteur@biblio.com',
-        numero: '770000002', profil: { role: 'lecteur' }, token: 'mock-lecteur-token'
+        numero: '770000002', profil: { role: 'lecteur' }, token: 'mock-lecteur-token',login:"lecteur"
       }
     ];
     localStorage.setItem(this.LS_USERS, JSON.stringify(seed));
@@ -145,7 +145,8 @@ export class AuthService {
       email: payload.email ?? '',
       numero: payload.numero ?? '',
       profil: { role: 'lecteur' }, // nouvel inscrit = lecteur
-      token: `mock-${payload.email}`
+      token: `mock-${payload.email}`,
+      login:payload.login ?? '',
     };
 
     users.push(user);

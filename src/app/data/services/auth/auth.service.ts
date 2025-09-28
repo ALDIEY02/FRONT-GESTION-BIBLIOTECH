@@ -15,21 +15,12 @@ export class AuthService {
   private LS_ME = 'me';
   private LS_USERS = 'mock_users';
 
-  constructor(private http: HttpClient) {
-    // Au boot, recharger l'utilisateur si présent
-    const cached = localStorage.getItem(this.LS_ME);
-    if (cached) this.currentUser.set(JSON.parse(cached));
-  }
+
 
   /** -------- PUBLIC API -------- */
 
-  login(payload: { email: string | null | undefined; password: string | null | undefined }): Observable<User> {
-    if (environment.useMock) return this.mockLogin(payload);
-    return this.http.post<any>(`${environment.api}/auth/login`, payload).pipe(
-      tap((res) => this.hydrateFromResponse(res)),
-      map((res) => (res?.data?.user ?? res?.user) as User)
-    );
-  }
+
+
 
   register(payload: Partial<User> & { password?: string }): Observable<User> {
     if (environment.useMock) return this.mockRegister(payload);
@@ -49,11 +40,7 @@ export class AuthService {
     );
   }
 
-  logout(): void {
-    localStorage.removeItem(this.LS_TOKEN);
-    localStorage.removeItem(this.LS_ME);
-    this.currentUser.set(null);
-  }
+ 
 
   get token(): string | null {
     return localStorage.getItem(this.LS_TOKEN);
@@ -63,9 +50,7 @@ export class AuthService {
   // ...
 
   /** Compatibilité avec les templates existants */
-  get user(): User | null {
-    return this.currentUser();
-  }
+ 
   private hydrateFromResponse(res: any) {
     const token = res?.data?.token ?? res?.token;
     const user = (res?.data?.user ?? res?.user) as User | null;
@@ -87,11 +72,11 @@ export class AuthService {
     const seed: User[] = [
       {
         id: 1, nom: 'Admin', prenom: 'Super', email: 'admin@biblio.com',
-        numero: '770000001', profil: { role: 'admin' }, token: 'mock-admin-token'
+        numero: '770000001', profil: { role: 'admin' }, token: 'mock-admin-token',login:"admin"
       },
       {
         id: 2, nom: 'Lecteur', prenom: 'Demo', email: 'lecteur@biblio.com',
-        numero: '770000002', profil: { role: 'lecteur' }, token: 'mock-lecteur-token'
+        numero: '770000002', profil: { role: 'lecteur' }, token: 'mock-lecteur-token',login:"lecteur"
       }
     ];
     localStorage.setItem(this.LS_USERS, JSON.stringify(seed));
@@ -145,7 +130,8 @@ export class AuthService {
       email: payload.email ?? '',
       numero: payload.numero ?? '',
       profil: { role: 'lecteur' }, // nouvel inscrit = lecteur
-      token: `mock-${payload.email}`
+      token: `mock-${payload.email}`,
+      login:payload.login ?? '',
     };
 
     users.push(user);
@@ -157,5 +143,46 @@ export class AuthService {
     this.currentUser.set(user);
 
     return of(user);
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+   constructor(private http: HttpClient) {
+    const cached = localStorage.getItem(this.LS_ME);
+    if (cached) this.currentUser.set(JSON.parse(cached));
+  }
+
+  login(payload: { login?: string | null; email?: string | null; password: string | null | undefined }) {
+    const login = (payload.login ?? payload.email ?? '').trim();
+    const password = payload.password ?? '';
+    return this.http.post<any>(`${environment.api}/auth/login`, { login, password }).pipe(
+      tap(res => this.hydrate(res)),
+      map(res => res.user as User)
+    );
+  }
+
+  logout() {
+    localStorage.removeItem(this.LS_TOKEN);
+    localStorage.removeItem(this.LS_ME);
+    this.currentUser.set(null);
+  }
+
+  get user(): User | null { return this.currentUser(); }
+
+  private hydrate(res: any) {
+    const token = res?.token;
+    const user = res?.user as User | null;
+    if (token) localStorage.setItem(this.LS_TOKEN, token);
+    if (user) { localStorage.setItem(this.LS_ME, JSON.stringify(user)); this.currentUser.set(user); }
   }
 }

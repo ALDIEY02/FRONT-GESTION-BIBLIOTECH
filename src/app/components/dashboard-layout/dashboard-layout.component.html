@@ -1,15 +1,42 @@
-<div class="flex flex-col min-h-screen">
-  <app-header class="sticky top-0 z-30"></app-header>
+<!-- app-layout.component.html -->
+<div class="flex min-h-screen bg-slate-50 dark:bg-slate-900">
+  <!-- Drawer overlay (mobile) -->
+  <div
+    class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm md:hidden"
+    *ngIf="mobileOpen"
+    (click)="mobileOpen=false"
+  ></div>
 
-  <div class="flex flex-1 w-full">
-    <!-- Sidebar -->
-    <div class="w-[280px] bg-[#0f172a] text-white">
-      <app-nav-bar></app-nav-bar>
-    </div>
+  <!-- Sidebar -->
+  <aside
+    class="fixed md:static z-50 h-full md:h-auto bg-[#0f172a] text-white transition-all duration-300 will-change-[width,transform]
+           md:w-[260px] w-[80%] max-w-[300px] md:translate-x-0"
+    [class.translate-x-0]="mobileOpen"
+    [class.-translate-x-full]="!mobileOpen && isMobile"
+    [class.md:w-[84px]]="collapsed"
+  >
+    <app-nav-bar
+      [collapsed]="collapsed"
+      (closeMobile)="mobileOpen=false"
+      class="block h-full"
+    ></app-nav-bar>
+  </aside>
 
-    <!-- Contenu principal -->
-    <div class="flex-1 bg-white p-6">
-      <router-outlet></router-outlet>
-    </div>
+  <!-- Page -->
+  <div class="flex-1 flex flex-col min-w-0 md:ml-0">
+    <!-- Header -->
+    <app-header
+      class="sticky top-0 z-40"
+      (toggleSidebar)="toggleSidebar()"
+      (toggleMobileSidebar)="mobileOpen=true"
+      (toggleDarkMode)="toggleDark()"
+    ></app-header>
+
+    <!-- Content -->
+    <main class="flex-1 p-4 md:p-6">
+      <div class="mx-auto max-w-[1400px]">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
   </div>
 </div>

@@ -1,11 +1,12 @@
 export interface Livre {
-  id?: number;
+  id?: number;                 // <- optionnel pour éviter l’erreur
   titre: string;
-  datePublication: string;
-  disponible: boolean;
-  genre: string;
-  nombre: number;
-  photo?: string;
-  auteurId?: number;
-  typeId?: number;
+  isbn?: string;
+  disponible?: boolean;
+  stock?: number;
+  genre?: string;
+  datepublication?: string;    // yyyy-mm-dd
+  photoUrl?: string;
+  auteur?: { id: number,prenom:string,nom:string } | null;
+  typeLivre?: { id: number } | null;
 }

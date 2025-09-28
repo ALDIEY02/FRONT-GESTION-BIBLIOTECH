@@ -10,11 +10,13 @@ import { MatSelectModule } from '@angular/material/select';
 
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { UsersComponent } from './pages/users/users.component';
-import { AddUserDialogComponent } from './pages/users/add-user.dialog';
 import { LivresComponent } from './pages/livres/livres.component';
 import { AuteursComponent } from './pages/auteurs/auteurs.component';
 import { EmpruntsComponent } from './pages/emprunts/emprunts.component';
-import { TypesComponent } from './pages/types/types.component';
+import { TypeLivresComponent } from './pages/types/types.component';
+import { GestionUsersComponent } from './pages/gestion-users/gestion-users.component';
+import { AddUserDialog } from './pages/gestion-users/add-user.dialog';
+import { DashbordAdminComponantComponent } from './pages/dashbord-admin-componant/dashbord-admin-componant.component';
 
 const routes: Routes = [
   { path: '', component: DashboardComponent },
@@ -22,14 +24,14 @@ const routes: Routes = [
   { path: 'livres', component: LivresComponent },
   { path: 'auteurs', component: AuteursComponent },
   { path: 'emprunts', component: EmpruntsComponent },
-  { path: 'types', component: TypesComponent },
+  { path: 'types', component: TypeLivresComponent  },
 ];
 
 @NgModule({
   declarations: [
-    DashboardComponent, UsersComponent, AddUserDialogComponent,
-    LivresComponent, AuteursComponent, EmpruntsComponent, TypesComponent
+    DashboardComponent, UsersComponent,
+    LivresComponent, AuteursComponent, EmpruntsComponent, TypeLivresComponent ,GestionUsersComponent,AddUserDialog,DashbordAdminComponantComponent
   ],
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, MatInputModule, MatButtonModule, MatIconModule, MatDialogModule, MatSelectModule, RouterModule.forChild(routes)]
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, MatInputModule, MatButtonModule, MatIconModule, MatDialogModule, MatSelectModule, RouterModule.forChild(routes),]
 })
 export class AdminModule {}
